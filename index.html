@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Analitik TikTok — Brand F&amp;B dan Fashion</title>
+<meta name="claude:search" content="Dashboard analitik interaktif untuk data video TikTok hasil scraping Apify. Menampilkan KPI, tren views, perbandingan brand, heatmap jam unggah, hashtag, tabel video yang bisa diurutkan, serta unggah JSON baru. Tema terang dan gelap.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f9f9f9;--surface:#fff;--surface2:#f3f3f3;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;
+  --accent:#257de0;--good:#006c10;--bad:#dc3c3d;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;--bg:#0b0b0b;--surface:#191919;--surface2:#222;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--accent:#338ced;--good:#53c556;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#0b0b0b;--surface:#191919;--surface2:#222;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--accent:#338ced;--good:#53c556;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:12.5px}
+.sp{flex:1}
+.btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--accent);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.08);background:var(--accent)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:18px 0 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:14px;margin:0;font-weight:650}
+.card .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card .hd .t{flex:1;min-width:140px}
+.card .hd p{margin:2px 0 0;color:var(--ink2);font-size:12px}
+.filters{display:flex;flex-direction:column;gap:12px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.frow label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink2)}
+select,input[type=date],input[type=search]{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;min-width:120px}
+input[type=search]{min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 11px 5px 9px;display:inline-flex;gap:7px;align-items:center;cursor:pointer;font-size:12.5px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip.off{opacity:.45}
+.chip.off .dot{background:transparent!important;box-shadow:inset 0 0 0 2px var(--axis)}
+.chip small{color:var(--ink2)}
+.chk{display:flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.tagpill{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:4px 10px;font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.tagpill button{border:0;background:none;cursor:pointer;padding:0 2px;color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--ink2)}
+.kpi .v{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:2px}
+.kpi .n{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ins{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13px}
+.ins b{font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:960px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+svg text{fill:var(--ink2);font-size:11px}
+.hb{display:grid;grid-template-columns:minmax(70px,130px) 1fr auto;gap:10px;align-items:center;padding:4px 0;cursor:default}
+.hb.click{cursor:pointer}
+.hb:hover .ht{background:var(--surface2)}
+.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.ht{height:16px;border-radius:0 4px 4px 0;background:transparent}
+.hf{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.hv{font-size:12.5px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.cols{display:flex;gap:10px;align-items:flex-end;height:190px;padding-top:18px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.col .bar{width:100%;max-width:56px;border-radius:4px 4px 0 0;background:var(--s1);min-height:2px}
+.col .cv{font-size:12px;font-variant-numeric:tabular-nums}
+.col .cl{font-size:11.5px;color:var(--ink2);text-align:center;height:30px}
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px}
+.heat div{height:24px;border-radius:3px;font-size:10px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.heat .hh{height:16px}
+.heat .hd2{justify-content:flex-start}
+.scale{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink2);margin-top:10px}
+.scale i{height:8px;width:120px;border-radius:4px}
+.tablewrap{overflow:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--grid)}
+th{position:sticky;top:0;background:var(--surface2);font-weight:600;cursor:pointer;user-select:none;font-size:12px}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.cap{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:var(--surface2)}
+tbody tr.row{cursor:pointer}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:8px;padding:8px 10px;font-size:12px;max-width:280px;display:none}
+#tip b{font-weight:650}
+#tip .r{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#tip .r span:first-child{display:flex;gap:6px;align-items:center}
+dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 8px;font-size:16px}
+dialog .row{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+dialog input[type=text]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.mgr{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+.mgr .it{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px}
+.mgr .it div{flex:1;min-width:0}
+.mgr small{color:var(--ink2);display:block}
+.drop{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--accent) 22%,transparent);border:3px dashed var(--accent);display:none;align-items:center;justify-content:center;font-size:20px;font-weight:650}
+.empty{color:var(--ink2);padding:24px;text-align:center}
+.foot{color:var(--ink2);font-size:12px;line-height:1.6}
+.sr{position:absolute;left:-9999px}
+@media(forced-colors:active){.hf,.bar{border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Dashboard Analitik TikTok</h1><div class="sub" id="subtitle"></div></div>
+  <div class="sp"></div>
+  <button class="btn" id="btnData">Kelola dataset</button>
+  <label class="btn pri" for="fileIn" style="cursor:pointer">Unggah JSON Apify</label>
+  <input type="file" id="fileIn" accept=".json,application/json" multiple hidden>
+  <button class="btn" id="btnTheme" aria-label="Ganti tema">Tema</button>
+</div></header>
+
+<main class="wrap">
+  <section class="card filters" aria-label="Filter">
+    <div class="chips" id="brandChips"></div>
+    <div class="frow">
+      <label>Periode
+        <select id="fPreset">
+          <option value="all">Semua waktu</option><option value="30">30 hari terakhir</option><option value="90">90 hari terakhir</option>
+          <option value="365">12 bulan terakhir</option><option value="2026">Tahun 2026</option><option value="custom">Kustom…</option>
+        </select></label>
+      <label>Dari <input type="date" id="fFrom"></label>
+      <label>Sampai <input type="date" id="fTo"></label>
+      <label>Bahasa <select id="fLang"></select></label>
+      <label>Views minimum
+        <select id="fMin"><option value="0">Semua</option><option value="1000">≥ 1 rb</option><option value="10000">≥ 10 rb</option><option value="100000">≥ 100 rb</option><option value="1000000">≥ 1 jt</option></select></label>
+      <label>Cari (caption, kreator, hashtag) <input type="search" id="fQ" placeholder="mis. kunafa, #oatmilk, @username"></label>
+      <label class="chk" style="flex-direction:row;align-self:flex-end;padding-bottom:7px"><input type="checkbox" id="fRel"> Hanya konten yang menyebut brand</label>
+      <button class="btn sm" id="btnReset" style="align-self:flex-end;margin-bottom:4px">Reset filter</button>
+    </div>
+    <div class="frow" id="activeTag"></div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Ringkasan"></section>
+  <section class="card"><div class="hd"><div class="t"><h2>Temuan utama</h2><p>Dihitung otomatis dari data yang sedang terfilter.</p></div></div><div class="insights" id="insights"></div></section>
+
+  <div class="grid">
+    <section class="card c8">
+      <div class="hd"><div class="t"><h2>Tren performa konten</h2><p id="trendNote"></p></div>
+        <div class="seg" id="trendMetric"><button data-v="p" aria-pressed="true">Views</button><button data-v="k" aria-pressed="false">Likes</button><button data-v="n" aria-pressed="false">Jumlah post</button></div>
+        <div class="seg" id="trendGran"><button data-v="auto" aria-pressed="true">Otomatis</button><button data-v="d" aria-pressed="false">Harian</button><button data-v="w" aria-pressed="false">Mingguan</button><button data-v="m" aria-pressed="false">Bulanan</button></div></div>
+      <div class="legend" id="trendLegend"></div>
+      <div id="trend"></div>
+    </section>
+    <section class="card c4">
+      <div class="hd"><div class="t"><h2>Perbandingan brand</h2></div>
+        <select id="cmpMetric"><option value="p">Total views</option><option value="avg">Rata-rata views/post</option><option value="er">Engagement rate</option><option value="n">Jumlah post</option></select></div>
+      <div id="compare"></div>
+    </section>
+
+    <section class="card c12">
+      <div class="hd"><div class="t"><h2>Kapan konten diposting (WIB)</h2><p>Hari × jam unggah. Warna lebih pekat = nilai lebih tinggi.</p></div>
+        <div class="seg" id="heatMetric"><button data-v="n" aria-pressed="true">Jumlah post</button><button data-v="avg" aria-pressed="false">Rata-rata views</button></div></div>
+      <div id="heat"></div>
+    </section>
+
+    <section class="card c5"><div class="hd"><div class="t"><h2>Hashtag teratas</h2><p>Klik untuk memfilter.</p></div></div><div id="tags"></div></section>
+    <section class="card c4"><div class="hd"><div class="t"><h2>Durasi video</h2><p>Rata-rata views per post.</p></div></div><div id="dur"></div></section>
+    <section class="card c3" style="grid-column:span 3"><div class="hd"><div class="t"><h2>Bahasa caption</h2></div></div><div id="lang"></div></section>
+
+    <section class="card c6"><div class="hd"><div class="t"><h2>Skala kreator</h2><p>Rata-rata views per post menurut jumlah followers.</p></div></div><div id="tier"></div></section>
+    <section class="card c6"><div class="hd"><div class="t"><h2>Kreator teratas</h2><p>Berdasarkan total views di data terfilter.</p></div></div><div class="tablewrap"><table id="creators"></table></div></section>
+
+    <section class="card c12">
+      <div class="hd"><div class="t"><h2>Data video</h2><p id="tblNote"></p></div>
+        <button class="btn sm" id="btnRestore" hidden>Pulihkan baris tersembunyi</button>
+        <button class="btn sm" id="btnCsv">Ekspor CSV</button><button class="btn sm" id="btnJson">Ekspor JSON</button></div>
+      <div class="tablewrap" style="max-height:560px"><table id="tbl"></table></div>
+      <div class="pager"><span id="pgInfo"></span><button class="btn sm" id="pgPrev">‹ Sebelumnya</button><button class="btn sm" id="pgNext">Berikutnya ›</button></div>
+    </section>
+  </div>
+
+  <p class="foot"><b>Catatan metrik.</b> Engagement rate (ER) = (likes + komentar + share + simpan) ÷ views. Jam dan tanggal memakai zona waktu WIB (UTC+7). Data duplikat (ID video sama) dibuang saat pemuatan. Hashtag di-lowercase. Dataset hasil unggahan hanya tersimpan selama halaman terbuka.</p>
+</main>
+
+<div id="tip" role="tooltip"></div>
+<div class="drop" id="drop">Lepaskan file JSON Apify di sini</div>
+
+<dialog id="dlgDetail"></dialog>
+<dialog id="dlgName">
+  <form method="dialog" id="nameForm">
+    <h3>Tambah dataset</h3>
+    <div class="sub" id="nameInfo"></div>
+    <div class="row"><label for="nmName">Nama brand / dataset</label><input type="text" id="nmName" required></div>
+    <div class="row"><label for="nmKw">Kata kunci relevansi (pisahkan koma)</label><input type="text" id="nmKw" placeholder="mis. kopi kenangan, kokenang"><small class="sub">Dipakai untuk menandai konten yang benar-benar menyebut brand.</small></div>
+    <div class="actions"><button type="button" class="btn" id="nmCancel">Lewati</button><button class="btn pri" value="ok">Tambahkan</button></div>
+  </form>
+</dialog>
+<dialog id="dlgData"><h3>Kelola dataset</h3><div class="mgr" id="mgr"></div><div class="actions"><button class="btn" id="mgrClose">Tutup</button></div></dialog>
+
+<script id="seed" type="application/json">{"meta": [{"key": "marugame", "name": "Marugame Udon", "rx": "marugame", "raw": 50, "uniq": 50, "rel": 49}, {"key": "jco", "name": "J.CO Donuts", "rx": "jco|j\\.co", "raw": 100, "uniq": 100, "rel": 96}, {"key": "tomoro", "name": "Tomoro Coffee", "rx": "tomoro", "raw": 900, "uniq": 847, "rel": 739}, {"key": "mybasic", "name": "MyBasic", "rx": "mybasic|my basic", "raw": 950, "uniq": 896, "rel": 423}]}</script>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;z-index:70;display:none;max-width:90vw"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ID=n=>Math.round(n).toLocaleString('id-ID');
+function fmt(n){const a=Math.abs(n);let s;
+  if(a>=1e9)s=(n/1e9).toFixed(a>=1e10?0:1)+' M';else if(a>=1e6)s=(n/1e6).toFixed(a>=1e7?0:1)+' jt';
+  else if(a>=1e3)s=(n/1e3).toFixed(a>=1e4?0:1)+' rb';else s=String(Math.round(n));
+  return s.replace('.',',').replace(',0 ',' ');}
+const pct=x=>isFinite(x)?(x*100).toFixed(2).replace('.',',')+'%':'–';
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const WIB=7*36e5;
+const wib=ts=>new Date(ts+WIB);
+const dstr=ts=>{const d=wib(ts);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+let LN; try{LN=new Intl.DisplayNames(['id'],{type:'language'})}catch(e){LN=null}
+const langName=c=>c==='un'?'Tak terdeteksi':(LN?(()=>{try{return LN.of(c)||c}catch(e){return c}})():c);
+
+/* ---------- state ---------- */
+const SEED=JSON.parse($('#seed').textContent);
+const S={rows:[],brands:[],active:new Set(),hidden:new Set(),
+  f:{preset:'all',from:'',to:'',lang:'all',q:'',min:0,rel:false,tag:null},
+  sort:{k:'p',d:-1},page:0,PS:15,trend:{metric:'p',gran:'auto'},heat:'n',cmp:'p'};
+function prep(r){r._s=((r.t||'')+' '+(r.a||'')+' '+(r.an||'')+' '+(r.h||[]).join(' ')).toLowerCase();
+  r.n=1;r.e=r.k+r.c+r.s+r.sv;return r}
+SEED.meta.forEach((m,i)=>{S.brands.push({key:m.key,name:m.name,slot:i%8,raw:m.raw,uniq:m.uniq,seed:true});S.active.add(m.key)});
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',5000)}
+const B=k=>S.brands.find(b=>b.key===k);
+const col=k=>'var(--s'+((B(k)||{slot:0}).slot+1)+')';
+
+/* ---------- filtering ---------- */
+const maxTs=()=>S.rows.reduce((m,r)=>Math.max(m,r.ts),0);
+function dateRange(){const f=S.f,D=864e5,mx=maxTs();let a=null,b=null;
+  if(f.preset==='30')a=mx-30*D;else if(f.preset==='90')a=mx-90*D;else if(f.preset==='365')a=mx-365*D;
+  else if(f.preset==='2026')a=Date.parse('2026-01-01T00:00:00+07:00');
+  else if(f.preset==='custom'){if(f.from)a=Date.parse(f.from+'T00:00:00+07:00');if(f.to)b=Date.parse(f.to+'T23:59:59+07:00')}
+  return [a,b]}
+function filtered(){const f=S.f,[a,b]=dateRange(),q=f.q.trim().toLowerCase();
+  return S.rows.filter(r=>S.active.has(r.b)&&!S.hidden.has(r.b+r.i)&&(a==null||r.ts>=a)&&(b==null||r.ts<=b)
+    &&(f.lang==='all'||r.l===f.lang)&&r.p>=f.min&&(!f.rel||r.r)&&(!f.tag||(r.h||[]).includes(f.tag))&&(!q||r._s.includes(q)))}
+function agg(rs){const o={n:rs.length,p:0,k:0,c:0,s:0,sv:0,e:0},cr=new Set();
+  for(const r of rs){o.p+=r.p;o.k+=r.k;o.c+=r.c;o.s+=r.s;o.sv+=r.sv;cr.add(r.b+'|'+r.a)}
+  o.e=o.k+o.c+o.s+o.sv;o.er=o.p?o.e/o.p:NaN;o.avg=o.n?o.p/o.n:0;o.cr=cr.size;return o}
+function groupBy(rs,fn){const m=new Map();for(const r of rs){const k=fn(r);if(k==null)continue;(m.get(k)||m.set(k,[]).get(k)).push(r)}return m}
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
+  let l=x+14,t=y+14;if(l+w>innerWidth-8)l=x-w-14;if(t+h>innerHeight-8)t=y-h-14;tip.style.left=Math.max(4,l)+'px';tip.style.top=Math.max(4,t)+'px'}
+const hideTip=()=>tip.style.display='none';
+document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el.dataset.tip,e.clientX,e.clientY);else if(!e.target.closest('.plot'))hideTip()});
+document.addEventListener('scroll',hideTip,true);
+const tipRow=(c,l,v)=>`<div class="r"><span>${c?`<i class="dot" style="background:${c};margin:0"></i>`:''}${esc(l)}</span><b>${v}</b></div>`;
+
+/* ---------- widgets ---------- */
+function hbars(el,items,opts={}){
+  if(!items.length){el.innerHTML='<div class="empty">Tidak ada data untuk filter ini.</div>';return}
+  const mx=Math.max(...items.map(i=>i.v))||1;
+  el.innerHTML=items.map((i,ix)=>`<div class="hb ${opts.click?'click':''}" data-tip="${esc(i.tip||'')}" data-ix="${ix}">
+    <div class="hl">${i.dot?`<i class="dot" style="background:${i.color}"></i>`:''}${esc(i.label)}</div>
+    <div class="ht"><div class="hf" style="width:${Math.max(i.v/mx*100,.5)}%;background:${i.color||'var(--s1)'}"></div></div>
+    <div class="hv">${esc(i.text)}</div></div>`).join('');
+  if(opts.click)el.querySelectorAll('.hb').forEach(r=>r.onclick=()=>opts.click(items[+r.dataset.ix]))}
+function columns(el,items){
+  if(!items.some(i=>i.v>0)){el.innerHTML='<div class="empty">Tidak ada data untuk filter ini.</div>';return}
+  const mx=Math.max(...items.map(i=>i.v))||1;
+  el.innerHTML='<div class="cols">'+items.map(i=>`<div class="col" data-tip="${esc(i.tip)}"><div class="cv">${esc(i.text)}</div><div class="bar" style="height:${i.v/mx*100*.78}%"></div><div class="cl">${esc(i.label)}</div></div>`).join('')+'</div>'}
+
+/* line chart */
+function lineChart(el,x,series,fmtY){
+  const w=Math.max(el.clientWidth,320),h=280,m={l:52,r:14,t:10,b:28},iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const n=x.length;let mx=0;series.forEach(s=>s.vals.forEach(v=>{if(v>mx)mx=v}));
+  const raw=mx/4||1,p10=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*p10).find(k=>k>=raw);const ymax=st*4;
+  const X=i=>m.l+(n<=1?iw/2:i/(n-1)*iw),Y=v=>m.t+ih-v/ymax*ih;
+  let g='';for(let i=0;i<=4;i++){const y=Y(st*i);g+=`<line x1="${m.l}" x2="${w-m.r}" y1="${y}" y2="${y}" stroke="${i?'var(--grid)':'var(--axis)'}"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${fmtY(st*i)}</text>`}
+  const steps=Math.min(n,Math.max(2,Math.floor(iw/80)));let xl='';
+  for(let j=0;j<steps;j++){const i=n<=1?0:Math.round(j*(n-1)/(steps-1));xl+=`<text x="${X(i)}" y="${h-8}" text-anchor="${j===0?'start':j===steps-1?'end':'middle'}">${esc(x[i].label)}</text>`}
+  const paths=series.map(s=>{const d=s.vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+    return n===1?`<circle cx="${X(0)}" cy="${Y(s.vals[0])}" r="4" fill="${s.color}"/>`:`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
+  el.innerHTML=`<svg class="plot" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik tren">${g}${xl}${paths}<g id="hov" style="display:none"><line id="hl" y1="${m.t}" y2="${m.t+ih}" stroke="var(--axis)"/></g><rect id="ov" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  const svg=el.firstChild,hov=svg.querySelector('#hov'),ov=svg.querySelector('#ov');
+  ov.onmousemove=e=>{const r=svg.getBoundingClientRect(),px=e.clientX-r.left;let i=n<=1?0:Math.round((px-m.l)/iw*(n-1));i=Math.max(0,Math.min(n-1,i));
+    hov.style.display='';const xx=X(i);hov.querySelector('#hl').setAttribute('x1',xx);hov.querySelector('#hl').setAttribute('x2',xx);
+    hov.querySelectorAll('circle').forEach(c=>c.remove());
+    series.forEach(s=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',xx);c.setAttribute('cy',Y(s.vals[i]));c.setAttribute('r',4.5);c.setAttribute('fill',s.color);c.setAttribute('stroke','var(--surface)');c.setAttribute('stroke-width',2);hov.appendChild(c)});
+    showTip(`<b>${esc(x[i].full)}</b>`+series.map(s=>tipRow(s.color,s.name,fmtY(s.vals[i],true))).join(''),e.clientX,e.clientY)};
+  ov.onmouseleave=()=>{hov.style.display='none';hideTip()}}
+
+/* ---------- renders ---------- */
+function renderChips(){
+  $('#brandChips').innerHTML=S.brands.map(b=>{const c=S.rows.filter(r=>r.b===b.key).length;
+    return `<button class="chip ${S.active.has(b.key)?'':'off'}" data-k="${b.key}" aria-pressed="${S.active.has(b.key)}"><i class="dot" style="background:var(--s${b.slot+1})"></i>${esc(b.name)} <small>${ID(c)}</small></button>`}).join('');
+  $$('#brandChips .chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k;S.active.has(k)?S.active.delete(k):S.active.add(k);S.page=0;renderAll()})}
+
+function renderKPIs(a,rs){
+  const k=[['Video',ID(a.n),`${ID(a.cr)} kreator unik`],['Total views',fmt(a.p),ID(a.p)],['Rata-rata views',fmt(a.avg),'per video'],
+    ['Likes',fmt(a.k),pct(a.p?a.k/a.p:NaN)+' dari views'],['Komentar',fmt(a.c),pct(a.p?a.c/a.p:NaN)+' dari views'],
+    ['Share',fmt(a.s),pct(a.p?a.s/a.p:NaN)+' dari views'],['Simpan',fmt(a.sv),pct(a.p?a.sv/a.p:NaN)+' dari views'],['Engagement rate',pct(a.er),'(L+K+S+Simpan) ÷ views']];
+  $('#kpis').innerHTML=k.map(([l,v,n])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('')}
+
+function renderInsights(rs,a){
+  const out=[];if(!rs.length){$('#insights').innerHTML='<div class="empty">Tidak ada data.</div>';return}
+  const bg=[...groupBy(rs,r=>r.b)].map(([k,v])=>({k,a:agg(v)}));
+  const top=bg.slice().sort((x,y)=>y.a.p-x.a.p)[0];
+  out.push(`<b>${esc(B(top.k).name)}</b> memimpin dengan <b>${fmt(top.a.p)}</b> views (${(top.a.p/a.p*100).toFixed(0)}% dari total).`);
+  const er=bg.filter(x=>x.a.n>=10).sort((x,y)=>y.a.er-x.a.er)[0];
+  if(er)out.push(`Engagement rate tertinggi: <b>${esc(B(er.k).name)}</b> (${pct(er.a.er)}).`);
+  const hrs=[...groupBy(rs,r=>wib(r.ts).getUTCHours())].map(([h,v])=>({h,n:v.length,avg:agg(v).avg})).filter(x=>x.n>=5).sort((x,y)=>y.avg-x.avg)[0];
+  if(hrs)out.push(`Jam unggah dengan rata-rata views tertinggi: <b>${String(hrs.h).padStart(2,'0')}.00 WIB</b> (${fmt(hrs.avg)} views/video, ${hrs.n} video).`);
+  const tg=tagStats(rs)[0];if(tg)out.push(`Hashtag paling sering: <b>#${esc(tg.t)}</b> di ${ID(tg.n)} video.`);
+  const top1=rs.slice().sort((x,y)=>y.p-x.p)[0];
+  out.push(`Video terpopuler: <b>@${esc(top1.a)}</b> dengan <b>${fmt(top1.p)}</b> views (${esc(B(top1.b).name)}).`);
+  const nr=rs.filter(r=>!r.r).length;if(nr)out.push(`<b>${(nr/rs.length*100).toFixed(0)}%</b> video tidak menyebut nama brand di caption/hashtag — aktifkan filter relevansi untuk analisis yang lebih tajam.`);
+  $('#insights').innerHTML=out.map(t=>`<div class="ins">${t}</div>`).join('')}
+
+function bucketer(rs){
+  let g=S.trend.gran;const ts=rs.map(r=>r.ts),mn=Math.min(...ts),mx=Math.max(...ts),span=(mx-mn)/864e5;
+  if(g==='auto')g=span<=100?'d':span<=500?'w':'m';
+  if(g==='d'&&span>400)g='w';
+  const key=t=>{const d=wib(t);if(g==='m')return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);
+    const day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());if(g==='d')return day;return day-((d.getUTCDay()+6)%7)*864e5};
+  const next=k=>{if(g==='m'){const d=new Date(k);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}return k+(g==='d'?864e5:7*864e5)};
+  const label=k=>{const d=new Date(k);return g==='m'?MON[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2):d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+  const full=k=>{const d=new Date(k);const s=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();return g==='m'?MON[d.getUTCMonth()]+' '+d.getUTCFullYear():g==='w'?'Minggu '+s:s};
+  const keys=[];for(let k=key(mn);k<=key(mx);k=next(k))keys.push(k);
+  return {g,key,keys,label,full}}
+function renderTrend(rs){
+  const el=$('#trend');if(!rs.length){el.innerHTML='<div class="empty">Tidak ada data untuk filter ini.</div>';$('#trendLegend').innerHTML='';$('#trendNote').textContent='';return}
+  const bk=bucketer(rs),idx=new Map(bk.keys.map((k,i)=>[k,i])),M=S.trend.metric;
+  const brands=S.brands.filter(b=>S.active.has(b.key)&&rs.some(r=>r.b===b.key));
+  const series=brands.map(b=>{const v=new Array(bk.keys.length).fill(0);rs.forEach(r=>{if(r.b===b.key)v[idx.get(bk.key(r.ts))]+=M==='n'?1:r[M]});return{name:b.name,color:'var(--s'+(b.slot+1)+')',vals:v}});
+  $('#trendNote').textContent={d:'Per hari',w:'Per minggu',m:'Per bulan'}[bk.g]+' · '+({p:'total views',k:'total likes',n:'jumlah post'})[M];
+  $('#trendLegend').innerHTML=series.length>1?series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join(''):'';
+  lineChart(el,bk.keys.map(k=>({label:bk.label(k),full:bk.full(k)})),series,(v,full)=>full?ID(v):fmt(v))}
+
+function renderCompare(rs){
+  const M=S.cmp,items=S.brands.filter(b=>S.active.has(b.key)).map(b=>({b,a:agg(rs.filter(r=>r.b===b.key))})).filter(x=>x.a.n)
+    .map(x=>({label:x.b.name,color:'var(--s'+(x.b.slot+1)+')',dot:true,v:M==='er'?x.a.er:x.a[M],text:M==='er'?pct(x.a.er):M==='n'?ID(x.a.n):fmt(x.a[M]),
+      tip:`<b>${esc(x.b.name)}</b>`+tipRow('','Video',ID(x.a.n))+tipRow('','Total views',fmt(x.a.p))+tipRow('','Rata-rata views',fmt(x.a.avg))+tipRow('','ER',pct(x.a.er))+tipRow('','Share rate',pct(x.a.p?x.a.s/x.a.p:NaN))+tipRow('','Save rate',pct(x.a.p?x.a.sv/x.a.p:NaN))})).sort((a,b)=>b.v-a.v);
+  hbars($('#compare'),items)}
+
+function heatRamp(t){ // t 0..1
+  const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+  const st=dark?['#1b2a40','#1757ac','#338ced','#84b9f3','#cce3fd']:['#e3effd','#9dc8f7','#338ced','#1b64be','#0e3d7e'];
+  const x=t*(st.length-1),i=Math.min(Math.floor(x),st.length-2),f=x-i;
+  const p=h=>[1,3,5].map(j=>parseInt(h.substr(j,2),16));const a=p(st[i]),b=p(st[i+1]);
+  return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'}
+function renderHeat(rs){
+  const el=$('#heat');if(!rs.length){el.innerHTML='<div class="empty">Tidak ada data untuk filter ini.</div>';return}
+  const cell=Array.from({length:7},()=>Array.from({length:24},()=>({n:0,p:0})));
+  rs.forEach(r=>{const d=wib(r.ts),c=cell[(d.getUTCDay()+6)%7][d.getUTCHours()];c.n++;c.p+=r.p});
+  const val=c=>S.heat==='n'?c.n:(c.n?c.p/c.n:0);let mx=0;cell.forEach(r=>r.forEach(c=>mx=Math.max(mx,val(c))));
+  let h='<div class="heat"><div class="hh"></div>'+Array.from({length:24},(_,i)=>`<div class="hh">${i%3===0?String(i).padStart(2,'0'):''}</div>`).join('');
+  cell.forEach((row,di)=>{h+=`<div class="hd2">${DAYS[di]}</div>`+row.map((c,hi)=>{const v=val(c);
+    const tp=`<b>${DAYS[di]}, ${String(hi).padStart(2,'0')}.00–${String(hi).padStart(2,'0')}.59 WIB</b>`+tipRow('','Video',ID(c.n))+tipRow('','Rata-rata views',c.n?fmt(c.p/c.n):'–');
+    return `<div data-tip="${esc(tp)}" style="background:${v?heatRamp(v/mx):'var(--surface2)'}"></div>`}).join('')});
+  h+='</div><div class="scale"><span>Rendah</span><i style="background:linear-gradient(90deg,'+[0,.25,.5,.75,1].map(heatRamp).join(',')+')"></i><span>Tinggi ('+(S.heat==='n'?ID(mx)+' video':fmt(mx)+' views')+')</span></div>';
+  el.innerHTML=h}
+
+function tagStats(rs){const m=new Map();rs.forEach(r=>(r.h||[]).forEach(t=>{const o=m.get(t)||m.set(t,{t,n:0,p:0,e:0}).get(t);o.n++;o.p+=r.p;o.e+=r.e}));
+  return [...m.values()].sort((a,b)=>b.n-a.n||b.p-a.p)}
+function renderTags(rs){const ts=tagStats(rs).slice(0,12);
+  hbars($('#tags'),ts.map(t=>({label:'#'+t.t,v:t.n,text:ID(t.n),key:t.t,color:'var(--s1)',tip:`<b>#${esc(t.t)}</b>`+tipRow('','Video',ID(t.n))+tipRow('','Total views',fmt(t.p))+tipRow('','ER',pct(t.p?t.e/t.p:NaN))})),
+    {click:i=>{S.f.tag=i.key;S.page=0;renderAll()}})}
+function renderLang(rs){const m=[...groupBy(rs,r=>r.l)].map(([l,v])=>({l,v})).sort((a,b)=>b.v.length-a.v.length);
+  const top=m.slice(0,5),oth=m.slice(5).reduce((s,x)=>s+x.v.length,0);
+  const it=top.map(x=>({label:langName(x.l),v:x.v.length,text:(x.v.length/rs.length*100).toFixed(0)+'%',color:'var(--s1)',tip:`<b>${esc(langName(x.l))}</b>`+tipRow('','Video',ID(x.v.length))+tipRow('','Rata-rata views',fmt(agg(x.v).avg))}));
+  if(oth)it.push({label:'Lainnya',v:oth,text:(oth/rs.length*100).toFixed(0)+'%',color:'var(--axis)',tip:`<b>Bahasa lain</b>${tipRow('','Video',ID(oth))}`});
+  hbars($('#lang'),it)}
+function bucketCols(el,rs,defs,fn){columns(el,defs.map(d=>{const v=rs.filter(r=>fn(r)>=d[1]&&fn(r)<d[2]),a=agg(v);
+  return {label:d[0],v:a.avg,text:a.n?fmt(a.avg):'–',tip:`<b>${esc(d[0])}</b>`+tipRow('','Video',ID(a.n))+tipRow('','Rata-rata views',fmt(a.avg))+tipRow('','ER',pct(a.er))}}))}
+function renderDur(rs){bucketCols($('#dur'),rs,[['<15 dtk',0,15],['15–30 dtk',15,30],['30–60 dtk',30,60],['1–3 mnt',60,180],['>3 mnt',180,1e9]],r=>r.du)}
+function renderTier(rs){bucketCols($('#tier'),rs,[['<10 rb',0,1e4],['10–100 rb',1e4,1e5],['100 rb–1 jt',1e5,1e6],['>1 jt',1e6,1e12]],r=>r.f)}
+
+function renderCreators(rs){
+  const m=[...groupBy(rs,r=>r.b+'|'+r.a)].map(([k,v])=>{const a=agg(v);return{name:v[0].an||v[0].a,user:v[0].a,b:v[0].b,f:Math.max(...v.map(x=>x.f)),...a}}).sort((x,y)=>y.p-x.p).slice(0,10);
+  $('#creators').innerHTML=`<thead><tr><th>Kreator</th><th class="num">Followers</th><th class="num">Video</th><th class="num">Views</th><th class="num">ER</th></tr></thead><tbody>`+
+    (m.map(c=>`<tr><td><i class="dot" style="background:${col(c.b)}"></i>${esc(c.name)} <span class="sub">@${esc(c.user)}</span></td><td class="num">${fmt(c.f)}</td><td class="num">${ID(c.n)}</td><td class="num">${fmt(c.p)}</td><td class="num">${pct(c.er)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>')+'</tbody>'}
+
+const COLS=[['b','Brand'],['an','Kreator'],['t','Caption'],['ts','Tanggal'],['p','Views',1],['k','Likes',1],['c','Komen',1],['s','Share',1],['sv','Simpan',1],['er','ER',1]];
+const erOf=r=>r.p?r.e/r.p:0;
+function renderTable(rs){
+  const s=S.sort,key=s.k;
+  const val=r=>key==='er'?erOf(r):key==='b'?B(r.b).name:r[key];
+  const sorted=rs.slice().sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*s.d});
+  const pages=Math.max(1,Math.ceil(sorted.length/S.PS));S.page=Math.min(S.page,pages-1);
+  const slice=sorted.slice(S.page*S.PS,(S.page+1)*S.PS);
+  $('#tbl').innerHTML='<thead><tr>'+COLS.map(c=>`<th class="${c[2]?'num':''}" data-k="${c[0]}">${c[1]}${key===c[0]?(s.d<0?' ▼':' ▲'):''}</th>`).join('')+'<th></th></tr></thead><tbody>'+
+    (slice.map(r=>`<tr class="row" data-id="${r.b}${r.i}"><td><i class="dot" style="background:${col(r.b)}"></i>${esc(B(r.b).name)}</td><td>${esc(r.an||r.a)}</td><td class="cap" title="${esc(r.t)}">${esc(r.t.replace(/\s+/g,' '))}</td><td>${dstr(r.ts)}</td>
+     <td class="num">${ID(r.p)}</td><td class="num">${ID(r.k)}</td><td class="num">${ID(r.c)}</td><td class="num">${ID(r.s)}</td><td class="num">${ID(r.sv)}</td><td class="num">${pct(erOf(r))}</td>
+     <td><button class="btn sm" data-hide="${r.b}${r.i}" title="Sembunyikan dari analisis">Sembunyikan</button></td></tr>`).join('')||`<tr><td colspan="11" class="empty">Tidak ada data untuk filter ini.</td></tr>`)+'</tbody>';
+  $$('#tbl th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:-1};renderTable(rs)});
+  $$('#tbl tr.row').forEach(tr=>tr.onclick=e=>{if(e.target.closest('[data-hide]'))return;openDetail(tr.dataset.id)});
+  $$('#tbl [data-hide]').forEach(b=>b.onclick=()=>{S.hidden.add(b.dataset.hide);renderAll()});
+  $('#pgInfo').textContent=sorted.length?`${S.page*S.PS+1}–${Math.min(sorted.length,(S.page+1)*S.PS)} dari ${ID(sorted.length)} video · halaman ${S.page+1}/${pages}`:'0 video';
+  $('#pgPrev').disabled=S.page===0;$('#pgNext').disabled=S.page>=pages-1;
+  $('#tblNote').textContent='Klik baris untuk detail, klik judul kolom untuk mengurutkan.';
+  $('#btnRestore').hidden=!S.hidden.size;$('#btnRestore').textContent=`Pulihkan ${S.hidden.size} baris tersembunyi`}
+
+function openDetail(id){const r=S.rows.find(x=>x.b+x.i===id);if(!r)return;const d=$('#dlgDetail');
+  d.innerHTML=`<h3><i class="dot" style="background:${col(r.b)}"></i>${esc(B(r.b).name)} · @${esc(r.a)}</h3><div class="sub">${dstr(r.ts)} · ${r.du} dtk · ${esc(langName(r.l))}${r.loc?' · '+esc(r.loc):''}${r.ad?' · Iklan':''}</div>
+  <p style="white-space:pre-wrap;max-height:34vh;overflow:auto">${esc(r.t)}</p>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${[['Views',r.p],['Likes',r.k],['Komentar',r.c],['Share',r.s],['Simpan',r.sv]].map(x=>`<div class="kpi" style="padding:8px 10px"><div class="l">${x[0]}</div><div class="v" style="font-size:18px">${fmt(x[1])}</div></div>`).join('')}<div class="kpi" style="padding:8px 10px"><div class="l">ER</div><div class="v" style="font-size:18px">${pct(erOf(r))}</div></div></div>
+  <p class="sub">${(r.h||[]).map(t=>'#'+esc(t)).join(' ')}</p>
+  <div class="actions">${r.u&&/^https?:/.test(r.u)?`<a class="btn" href="${esc(r.u)}" target="_blank" rel="noopener">Buka di TikTok</a>`:''}<button class="btn pri" onclick="this.closest('dialog').close()">Tutup</button></div>`;d.showModal()}
+
+function renderFilterBits(){
+  $('#activeTag').innerHTML=S.f.tag?`<span class="tagpill">Hashtag: #${esc(S.f.tag)} <button aria-label="Hapus filter hashtag" id="clrTag">✕</button></span>`:'';
+  const c=$('#clrTag');if(c)c.onclick=()=>{S.f.tag=null;renderAll()};
+  const langs=[...groupBy(S.rows,r=>r.l)].sort((a,b)=>b[1].length-a[1].length);
+  $('#fLang').innerHTML='<option value="all">Semua</option>'+langs.map(([l,v])=>`<option value="${esc(l)}" ${S.f.lang===l?'selected':''}>${esc(langName(l))} (${ID(v.length)})</option>`).join('');
+  const cu=S.f.preset==='custom';$('#fFrom').disabled=!cu;$('#fTo').disabled=!cu;
+  const mn=Math.min(...S.rows.map(r=>r.ts)),mx=maxTs();$('#subtitle').textContent=S.rows.length?`${ID(S.rows.length)} video · ${S.brands.length} dataset · data ${dstr(mn)} – ${dstr(mx)}`:'Belum ada data'}
+
+function renderAll(){
+  renderChips();renderFilterBits();
+  const rs=filtered(),a=agg(rs);
+  renderKPIs(a,rs);renderInsights(rs,a);renderTrend(rs);renderCompare(rs);renderHeat(rs);renderTags(rs);renderLang(rs);renderDur(rs);renderTier(rs);renderCreators(rs);renderTable(rs)}
+
+/* ---------- controls ---------- */
+function seg(id,key,sub){$$('#'+id+' button').forEach(b=>b.onclick=()=>{sub[key]=b.dataset.v;$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderAll()})}
+seg('trendMetric','metric',S.trend);seg('trendGran','gran',S.trend);seg('heatMetric','heat',S);
+$('#cmpMetric').onchange=e=>{S.cmp=e.target.value;renderAll()};
+$('#fPreset').onchange=e=>{S.f.preset=e.target.value;S.page=0;renderAll()};
+$('#fFrom').onchange=e=>{S.f.from=e.target.value;S.page=0;renderAll()};
+$('#fTo').onchange=e=>{S.f.to=e.target.value;S.page=0;renderAll()};
+$('#fLang').onchange=e=>{S.f.lang=e.target.value;S.page=0;renderAll()};
+$('#fMin').onchange=e=>{S.f.min=+e.target.value;S.page=0;renderAll()};
+$('#fRel').onchange=e=>{S.f.rel=e.target.checked;S.page=0;renderAll()};
+let qt;$('#fQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.f.q=e.target.value;S.page=0;renderAll()},180)};
+$('#btnReset').onclick=()=>{S.f={preset:'all',from:'',to:'',lang:'all',q:'',min:0,rel:false,tag:null};S.active=new Set(S.brands.map(b=>b.key));
+  $('#fPreset').value='all';$('#fFrom').value='';$('#fTo').value='';$('#fMin').value='0';$('#fRel').checked=false;$('#fQ').value='';S.page=0;renderAll()};
+$('#pgPrev').onclick=()=>{S.page--;renderAll()};$('#pgNext').onclick=()=>{S.page++;renderAll()};
+$('#btnRestore').onclick=()=>{S.hidden.clear();renderAll()};
+$('#btnTheme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dark?'light':'dark';renderAll()};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>renderTrend(filtered()),150)});
+
+/* export */
+let DL=null;(async()=>{try{DL=await claude.use('downloads')}catch(e){DL=null}if(!DL){$('#btnCsv').hidden=true;$('#btnJson').hidden=true}})();
+async function download(name,text){try{await DL.save({filename:name,data:text});toast('Berkas '+name+' disimpan.')}catch(e){toast('Unduhan dibatalkan atau tidak tersedia.')}}
+$('#btnCsv').onclick=()=>{const h=['brand','id','kreator','username','followers','caption','tanggal_wib','bahasa','durasi_detik','views','likes','komentar','share','simpan','er','hashtag','lokasi','url'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lines=filtered().map(r=>[B(r.b).name,r.i,r.an,r.a,r.f,r.t.replace(/\s+/g,' '),new Date(r.ts+WIB).toISOString().slice(0,16).replace('T',' '),r.l,r.du,r.p,r.k,r.c,r.s,r.sv,erOf(r).toFixed(5),(r.h||[]).join(' '),r.loc,r.u].map(q).join(','));
+  download('tiktok-data-terfilter.csv','\ufeff'+h.join(',')+'\n'+lines.join('\n'))};
+$('#btnJson').onclick=()=>download('tiktok-data-terfilter.json',JSON.stringify(filtered().map(({_s,n,e,...r})=>({...r,brand:B(r.b).name})),null,1));
+
+/* upload + manage */
+function normalize(r,key,rx){const a=r.authorMeta||{},v=r.videoMeta||{},l=r.locationMeta||{},tags=(r.hashtags||[]).map(h=>(h.name||h).toString().toLowerCase()).filter(Boolean).slice(0,12),t=r.text||'';
+  const ts=r.createTimeISO?Date.parse(r.createTimeISO):(r.createTime?r.createTime*1000:NaN);
+  return prep({i:String(r.id),b:key,t:t.slice(0,300),l:r.textLanguage||'un',ts,a:a.name||'',an:a.nickName||a.name||'',f:a.fans||0,v:a.verified?1:0,p:r.playCount||0,k:r.diggCount||0,c:r.commentCount||0,s:r.shareCount||0,sv:r.collectCount||0,du:v.duration||0,h:tags,u:r.webVideoUrl||'',loc:l.locationName||'',city:l.city||'',ad:r.isAd?1:0,r:rx&&rx.test((t+' '+tags.join(' ')).toLowerCase())?1:0})}
+const queue=[];let cur=null;
+async function handleFiles(files){for(const f of files){try{let d=JSON.parse(await f.text());if(!Array.isArray(d))d=d.items||d.data||[];
+    if(!d.length||!d[0].id||!(d[0].createTime||d[0].createTimeISO))throw 0;queue.push({f,d})}catch(e){toast('File "'+f.name+'" bukan JSON hasil TikTok Scraper Apify (array dengan field id, createTime, playCount, dll).')}}
+  next()}
+function next(){if(cur||!queue.length)return;if(S.brands.length>=8){toast('Maksimal 8 dataset agar warna tetap dapat dibedakan. Hapus satu dataset lebih dulu.');queue.length=0;return}
+  cur=queue.shift();$('#nmName').value=cur.f.name.replace(/\.json$/i,'').replace(/^dataset_?/i,'').replace(/[_-]+/g,' ').trim();$('#nmKw').value='';
+  $('#nameInfo').textContent=`${cur.f.name} · ${ID(cur.d.length)} baris`;$('#dlgName').showModal()}
+$('#nameForm').onsubmit=()=>{const name=$('#nmName').value.trim()||'Dataset baru',kw=$('#nmKw').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const rx=kw.length?new RegExp(kw.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')):null;
+  const key='u'+Date.now(),seen=new Set(),rows=[];cur.d.forEach(r=>{if(seen.has(r.id))return;seen.add(r.id);const x=normalize(r,key,rx);if(isFinite(x.ts))rows.push(x)});
+  const used=new Set(S.brands.map(b=>b.slot)),slot=[0,1,2,3,4,5,6,7].find(s=>!used.has(s));
+  S.brands.push({key,name,slot,raw:cur.d.length,uniq:rows.length});S.active.add(key);rows.forEach(r=>S.rows.push(r));cur=null;renderAll();next()};
+$('#nmCancel').onclick=()=>{$('#dlgName').close();cur=null;next()};
+$('#fileIn').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+let dc=0;addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;$('#drop').style.display='flex'}});
+addEventListener('dragleave',()=>{dc=Math.max(0,dc-1);if(!dc)$('#drop').style.display='none'});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').style.display='none';handleFiles([...e.dataTransfer.files].filter(f=>/json/i.test(f.type)||/\.json$/i.test(f.name)))});
+
+function renderMgr(){const m=$('#mgr');
+  m.innerHTML=S.brands.map(b=>{const rs=S.rows.filter(r=>r.b===b.key),a=agg(rs),rel=rs.filter(r=>r.r).length;
+    return `<div class="it"><i class="dot" style="background:var(--s${b.slot+1});width:12px;height:12px"></i><div><b>${esc(b.name)}</b><small>${ID(rs.length)} video unik (dari ${ID(b.raw)} baris) · ${fmt(a.p)} views · ${rs.length?Math.round(rel/rs.length*100):0}% menyebut brand</small></div><button class="btn sm" data-rm="${b.key}">Hapus</button></div>`}).join('')||'<div class="empty">Belum ada dataset.</div>';
+  m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus?';return}
+    S.rows=S.rows.filter(r=>r.b!==k);S.brands=S.brands.filter(x=>x.key!==k);S.active.delete(k);renderMgr();renderAll()})}
+$('#btnData').onclick=()=>{renderMgr();$('#dlgData').showModal()};$('#mgrClose').onclick=()=>$('#dlgData').close();
+
+$('#subtitle').textContent='Memuat data…';
+fetch('rows.json').then(r=>r.json()).then(rows=>{rows.forEach(r=>S.rows.push(prep(r)));renderAll()}).catch(()=>{$('#subtitle').textContent='Gagal memuat rows.json';renderAll()});
+</script>
+</body>
+</html>
